@@ -1,85 +1,103 @@
 # mRNA-VIP – mRNA Vaccine Information and Prediction System
 
+An educational AI/ML project demonstrating the integration of Machine Learning, Self-Attention, Retrieval-Augmented Generation (RAG), and Large Language Models (LLMs).
+
 ## 1. Project Overview
 
-mRNA-VIP is an educational AI/ML project that demonstrates the integration of Machine Learning, Attention Mechanisms, Retrieval-Augmented Generation (RAG), and Large Language Models (LLMs).
+mRNA-VIP is an educational AI/ML prototype that demonstrates how multiple artificial intelligence techniques can be integrated into a single pipeline.
 
-The project combines synthetic risk classification, nucleotide sequence attention, guideline retrieval, structured AI report generation, and dashboard visualization.
+The project combines:
+- Machine Learning for synthetic risk classification.
+- Nucleotide sequence encoding and self-attention.
+- Semantic search and guideline retrieval using RAG.
+- Local LLM integration for structured report generation.
+- Pydantic-based validation of AI-generated responses.
+- Dashboard visualization of project results.
 
 **Disclaimer:** This is an educational prototype only. It is not a clinically validated system and must not be used for real-world medical, vaccination eligibility, or dosage decisions.
 
 ## 2. Project Objectives
 
-- Develop a machine learning data pipeline.
+- Build a structured machine learning data pipeline.
 - Train and evaluate classification models.
 - Implement nucleotide sequence encoding and self-attention.
-- Retrieve relevant guideline information using semantic search.
-- Generate structured reports using a local LLM.
-- Validate LLM responses using Pydantic.
-- Visualize results using a combined dashboard.
+- Retrieve relevant information using semantic search.
+- Integrate a locally running Large Language Model.
+- Validate generated responses using Pydantic.
+- Visualize project results through a combined dashboard.
 
-## 3. Project Modules
+## 3. Technologies Used
 
-### Module 1 – Data Pipeline and Risk Classifier
-- Dataset validation and missing-value handling.
-- Numerical feature standardization.
-- Training and testing data splitting.
-- Logistic Regression and Random Forest training.
-- Model evaluation using classification reports and confusion matrices.
-- Saving the selected model using Joblib.
+| Category | Technologies |
+|---|---|
+| Programming Language | Python 3.11 |
+| Data Processing | Pandas, NumPy |
+| Machine Learning | Scikit-learn |
+| Deep Learning / Attention | NumPy |
+| Embeddings | Sentence Transformers |
+| Vector Database | ChromaDB |
+| LLM Integration | Ollama, Llama 3.2:1B |
+| Data Validation | Pydantic |
+| Visualization | Matplotlib |
+| Model Persistence | Joblib |
+| Version Control | Git and GitHub |
+
+## 4. Project Modules
+
+### Module 1 – Data Pipeline and Risk Classification
+
+- Validates required dataset columns.
+- Handles missing values using median and mode imputation.
+- Standardizes numerical features.
+- Performs stratified train-test splitting.
+- Trains Logistic Regression and Random Forest classifiers.
+- Evaluates models using precision, recall, F1-score, and confusion matrices.
+- Saves the selected model using Joblib.
 
 ### Module 2 – Sequence Encoding and Attention
-- Encode RNA sequences containing A, C, G, and U.
-- Generate Query, Key, and Value projections.
-- Calculate self-attention weights.
-- Generate an attention heatmap.
 
-### Module 3 – Guideline Retrieval
-- Split guideline documents into overlapping chunks.
-- Generate embeddings using Sentence Transformers.
-- Store embeddings in persistent ChromaDB.
-- Retrieve relevant guideline chunks.
-- Record retrieval latency.
+- Validates nucleotide sequences containing A, C, G, and U.
+- Encodes nucleotide sequences into numerical representations.
+- Implements Query, Key, and Value projections.
+- Calculates self-attention weights.
+- Generates an attention heatmap.
 
-### Module 4 – Local AI Integration
-- Construct prompts using Module 1 and Module 3 outputs.
-- Connect to a local Ollama model.
-- Generate structured JSON responses.
-- Validate responses using Pydantic.
-- Retry once if validation fails.
-- Apply the configured demonstration dose rule.
-- Save JSON and Markdown reports.
+### Module 3 – Guideline Retrieval using RAG
 
-### Module 5 – Dashboard
-- ROC curve visualization.
-- Attention heatmap visualization.
-- Retrieval latency comparison.
-- Save a combined dashboard at a minimum of 150 DPI.
+- Processes the safety guideline text.
+- Splits documents into overlapping text chunks.
+- Generates dense vector embeddings.
+- Stores embeddings in a persistent ChromaDB collection.
+- Retrieves relevant guideline chunks using semantic similarity.
+- Records retrieval latency.
 
-## 4. Technologies Used
+### Module 4 – Local LLM Integration and Report Generation
 
-- Python 3.11
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Sentence Transformers
-- ChromaDB
-- Pydantic
-- Joblib
-- Ollama
+- Defines structured output using Pydantic.
+- Constructs prompts using outputs from Modules 1 and 3.
+- Integrates a locally running Ollama model.
+- Validates LLM responses against the required schema.
+- Implements one retry when response validation fails.
+- Applies a demonstration-only dose-bound check.
+- Saves validated reports in JSON and Markdown formats.
 
-## 5. Project Folder Structure
+### Module 5 – Dashboard Visualization
+
+Combines project visualizations into a single dashboard containing:
+
+1. Machine Learning ROC curve.
+2. Nucleotide sequence attention heatmap.
+3. Retrieval latency comparison chart.
+
+## 5. Project Structure
 
 ```text
 mRNA-VIP/
 │
 ├── data/
-├── notebooks/
-├── outputs/
-│   ├── figures/
-│   ├── reports/
-│   └── chroma_db/
+│   ├── patient_records.csv
+│   ├── patient_records_clean.csv
+│   └── mrna_safety_guidelines.txt
 │
 ├── src/
 │   ├── data_pipeline.py
@@ -93,122 +111,143 @@ mRNA-VIP/
 │   ├── llm_client.py
 │   └── run_module4.py
 │
+├── outputs/
+│   ├── figures/
+│   ├── reports/
+│   ├── chroma_db/
+│   ├── risk_model.joblib
+│   └── retrieval_latency.csv
+│
 ├── tests/
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-## 6. Installation
+## 6. Installation and Setup
 
-### Step 1: Clone the repository
+### Prerequisites
+
+- Python 3.11
+- Git
+- Ollama
+
+### Step 1 – Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/snehalshandilya25/mRNA-VIP.git
+```
+
+```bash
 cd mRNA-VIP
 ```
 
-### Step 2: Create a virtual environment
+### Step 2 – Create a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-### Step 3: Activate the environment
+Activate it on Windows:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### Step 4: Install dependencies
+### Step 3 – Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 5: Set up Ollama
+### Step 4 – Set up Ollama
 
-Install Ollama and download the local model:
+Install Ollama and download the model:
 
 ```bash
 ollama pull llama3.2:1b
 ```
 
-Make sure the Ollama service is running before executing Module 4.
+Make sure the Ollama service is running before executing the LLM integration.
 
 ## 7. Running the Project
 
-Run these commands from the main project directory.
+Run the following commands from the project root directory.
 
-**Module 1:**
+### Train the machine learning models
 
 ```bash
 python src/risk_model.py
 ```
 
-**Module 2:**
+### Run the attention module
 
 ```bash
 python src/attention.py
 ```
 
-**Module 3:**
+### Build the guideline retrieval index
 
 ```bash
 python src/rag_index.py
 ```
 
-**Module 4:**
+### Run Module 4 validation tests
+
+```bash
+python src/schemas.py
+```
+
+### Run the integrated LLM demonstration
 
 ```bash
 python src/run_module4.py
 ```
 
-**Module 5:**
+The integrated demonstration uses a synthetic profile and retrieved guideline text to generate a structured educational report.
 
-```bash
-python src/dashboard.py
-```
+## 8. Generated Outputs
 
-Run Module 1 and build the Module 3 index before running the integrated Module 4 script.
+The project generates several outputs, including:
 
-## 8. Sample Development Results
+- Trained machine learning model.
+- Classification reports.
+- Confusion matrices.
+- ROC curve data.
+- Attention heatmap.
+- Persistent ChromaDB vector collection.
+- Retrieval latency records.
+- Structured JSON and Markdown reports.
+- Combined project dashboard.
 
-Observed results during project testing:
+## 9. Key Learning Outcomes
 
-| Metric | Result |
-|---|---|
-| ROC AUC | 0.79 |
-| Retrieval latency | Approximately 0.02–0.19 seconds |
-| LLM response validation | Successful |
-| Report generation | Successful |
-| Dashboard resolution | Approximately 300 DPI |
-| Dashboard panels | 3 |
+Through this project, I gained practical experience with:
 
-These are observed development results, not guaranteed performance benchmarks.
+- End-to-end machine learning pipelines.
+- Data preprocessing and feature standardization.
+- Classification model evaluation.
+- Attention mechanisms.
+- Text embeddings and semantic search.
+- Vector databases and RAG architecture.
+- Local LLM integration using Ollama.
+- Structured AI response validation.
+- Python project organization and GitHub version control.
 
-## 9. Generated Output Files
+## 10. Limitations and Disclaimer
 
-- `outputs/risk_model.joblib`
-- `outputs/figures/attention_heatmap.png`
-- `outputs/figures/dashboard.png`
-- `outputs/retrieval_latency.csv`
-- `outputs/reports/integrated_demo_report.json`
-- `outputs/reports/integrated_demo_report.md`
+This project is intended strictly for educational and demonstration purposes.
 
-## 10. Future Improvements
+- The classification model is not clinically validated.
+- The dataset and demonstration profile must not be interpreted as real patient assessments.
+- Retrieved guideline text is not a substitute for authoritative clinical guidance.
+- Generated reports are not medical recommendations.
+- No real-world vaccine eligibility or dosage decisions should be made using this project.
 
-- Improve retrieval relevance and chunking.
-- Add automated end-to-end tests.
-- Develop a web-based user interface.
-- Improve logging and error handling.
-- Add additional evaluation metrics.
-- Improve deployment and reproducibility.
+## 11. Author
 
-## 11. Disclaimer
+**Snehal Shandilya**
 
-mRNA-VIP is an educational software prototype. Its machine learning predictions and LLM-generated outputs are not clinically validated and must not be used to make real-world medical, vaccination eligibility, or dosage decisions.
+GitHub: [snehalshandilya25](https://github.com/snehalshandilya25)
 
-## 12. Author
-
-Developed as an AI/ML learning project.
+Project Repository: [mRNA-VIP](https://github.com/snehalshandilya25/mRNA-VIP)
