@@ -1,0 +1,9 @@
+{
+    "Eligible_For_Vaccine": true,
+    "Recommended_Dose_mg": 0.3,
+    "Reasoning_Steps": [
+        "Example educational test response."
+    ],
+    "FDA_Safety_Warnings_Cited": [],
+    "Disclaimer": "This is an educational prototype only. It is not medical advice and must not be used to make real-world vaccination or dosage decisions. Consult a qualified healthcare professional."
+}

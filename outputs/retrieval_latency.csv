@@ -1,0 +1,13 @@
+timestamp,question,k,latency_seconds
+2026-11-23T20:18:29,What patient information should be recorded before vaccination?,3,0.212762
+2026-11-23T20:18:29,How should vaccine storage temperatures be monitored?,3,0.287985
+2026-11-23T20:18:29,What should be documented after an adverse reaction?,3,0.098762
+2026-11-23T20:18:29,How should patient health information be protected?,3,0.052490
+2026-11-23T20:18:29,Why are data quality checks important?,3,0.060802
+2026-11-23T20:29:48,How should patient health information be protected?,3,0.181387
+2026-12-17T19:32:04,"What safety, documentation, and patient information should be considered in this educational demonstration?",3,0.189694
+2026-12-17T19:37:44,What patient information should be recorded before vaccination?,3,0.074865
+2026-12-17T19:37:44,How should vaccine storage temperatures be monitored?,3,0.028458
+2026-12-17T19:37:44,What should be documented after an adverse reaction?,3,0.022357
+2026-12-17T19:37:44,How should patient health information be protected?,3,0.021918
+2026-12-17T19:37:44,Why are data quality checks important?,3,0.019632
