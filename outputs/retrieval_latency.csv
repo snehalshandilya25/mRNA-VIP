@@ -11,3 +11,4 @@ timestamp,question,k,latency_seconds
 2026-12-17T19:37:44,What should be documented after an adverse reaction?,3,0.022357
 2026-12-17T19:37:44,How should patient health information be protected?,3,0.021918
 2026-12-17T19:37:44,Why are data quality checks important?,3,0.019632
+2026-12-21T14:08:43,"What safety, documentation, and patient information should be considered in this educational demonstration?",3,0.101208

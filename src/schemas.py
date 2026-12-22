@@ -15,18 +15,10 @@ from pydantic import (
 )
 
 
-# ==================================================
-# PROJECT PATHS
-# ==================================================
-
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
 
 REPORT_FOLDER = PROJECT_FOLDER / "outputs" / "reports"
 
-
-# ==================================================
-# COMMON SAFETY DISCLAIMER
-# ==================================================
 
 REQUIRED_DISCLAIMER = (
     "This is an educational prototype only. "
@@ -34,11 +26,6 @@ REQUIRED_DISCLAIMER = (
     "to make real-world vaccination or dosage decisions. "
     "Consult a qualified healthcare professional."
 )
-
-
-# ==================================================
-# FR-4.1: PYDANTIC RESPONSE SCHEMA
-# ==================================================
 
 class VaccineSafetyResponse(BaseModel):
 
@@ -57,7 +44,7 @@ class VaccineSafetyResponse(BaseModel):
 
     Disclaimer: StrictStr
 
-    # FR-4.5: Validate the required disclaimer
+   
     @field_validator("Disclaimer")
     @classmethod
     def validate_disclaimer(cls, value):
@@ -69,10 +56,6 @@ class VaccineSafetyResponse(BaseModel):
 
         return value
 
-
-# ==================================================
-# FR-4.2: CONSTRUCT THE LLM PROMPT
-# ==================================================
 
 def construct_llm_prompt(
     module1_risk_output,
@@ -156,10 +139,6 @@ Return JSON with these exact fields:
     return prompt
 
 
-# ==================================================
-# FR-4.3: VALIDATE LLM RESPONSE AND RETRY ONCE
-# ==================================================
-
 class LLMResponseValidationError(Exception):
     pass
 
@@ -223,9 +202,6 @@ def generate_validated_response(prompt, llm_generator):
     )
 
 
-# ==================================================
-# FR-4.4: CHECK MAXIMUM SAFE DOSE
-# ==================================================
 
 def extract_maximum_safe_dose(
     retrieved_chunks,
@@ -345,10 +321,6 @@ def generate_report(response):
     return report
 
 
-# ==================================================
-# FR-4.6: SAVE REPORT AS JSON AND MARKDOWN
-# ==================================================
-
 def save_report(response, report_id):
 
     """
@@ -375,21 +347,21 @@ def save_report(response, report_id):
             "underscores or hyphens."
         )
 
-    # Generate the final report
+    
     report = generate_report(response)
 
-    # Create the reports directory if it does not exist
+    
     REPORT_FOLDER.mkdir(
         parents=True,
         exist_ok=True
     )
 
-    # Create matching file paths
+   
     json_path = REPORT_FOLDER / f"{report_id}.json"
 
     markdown_path = REPORT_FOLDER / f"{report_id}.md"
 
-    # Save JSON file
+   
     with open(json_path, "w", encoding="utf-8") as file:
 
         json.dump(
@@ -399,7 +371,7 @@ def save_report(response, report_id):
             ensure_ascii=False
         )
 
-    # Build human-readable Markdown content
+   
     markdown_content = f"""
 # Vaccine Safety Report
 
@@ -442,7 +414,7 @@ def save_report(response, report_id):
         + "\n"
     )
 
-    # Save Markdown file
+    
     with open(
         markdown_path,
         "w",
@@ -459,10 +431,6 @@ def save_report(response, report_id):
 
     return json_path, markdown_path
 
-
-# ==================================================
-# MOCK LLM GENERATORS FOR TESTING
-# ==================================================
 
 def valid_mock_response():
 
@@ -507,11 +475,6 @@ def mock_llm_always_invalid(prompt):
 
 
 mock_llm_always_invalid.call_count = 0
-
-
-# ==================================================
-# FR-4.1 TESTS
-# ==================================================
 
 def test_valid_schema():
 
@@ -609,10 +572,6 @@ def test_prompt_construction():
     print("\nFR-4.2 PROMPT CONSTRUCTION TEST: PASSED")
 
 
-# ==================================================
-# FR-4.3 TESTS
-# ==================================================
-
 def test_retry_success():
 
     mock_llm_invalid_then_valid.call_count = 0
@@ -650,11 +609,6 @@ def test_retry_failure():
 
         raise AssertionError("Expected final error was not raised.")
 
-
-# ==================================================
-# FR-4.4 TEST
-# ==================================================
-
 def test_dose_safety_rule():
 
     retrieved_chunks = [
@@ -684,10 +638,6 @@ def test_dose_safety_rule():
     print("\nFR-4.4 DOSE SAFETY TEST: PASSED")
 
 
-# ==================================================
-# FR-4.5 TEST
-# ==================================================
-
 def test_five_reports_have_disclaimer():
 
     for index in range(5):
@@ -706,37 +656,32 @@ def test_five_reports_have_disclaimer():
 
     print("\nFR-4.5 FIVE REPORT DISCLAIMER TEST: PASSED")
 
-
-# ==================================================
-# FR-4.6 TEST
-# ==================================================
-
 def test_report_persistence():
 
     print("\nTesting FR-4.6 report persistence...")
 
-    # Create a validated sample response
+    
     response = VaccineSafetyResponse(
         **valid_mock_response()
     )
 
-    # Save the report
+    
     json_path, markdown_path = save_report(
         response,
         "test_report_001"
     )
 
-    # Verify both files exist
+    
     assert json_path.exists()
 
     assert markdown_path.exists()
 
-    # Verify both files have content
+    
     assert json_path.stat().st_size > 0
 
     assert markdown_path.stat().st_size > 0
 
-    # Read JSON and verify its contents
+    
     with open(json_path, "r", encoding="utf-8") as file:
 
         saved_json = json.load(file)
@@ -745,7 +690,7 @@ def test_report_persistence():
 
     assert "Eligible_For_Vaccine" in saved_json
 
-    # Read Markdown and verify its contents
+    
     with open(
         markdown_path,
         "r",
@@ -760,7 +705,7 @@ def test_report_persistence():
 
     assert REQUIRED_DISCLAIMER in saved_markdown
 
-    # Verify matching filenames
+  
     assert json_path.stem == markdown_path.stem
 
     print("\nFR-4.6 JSON AND MARKDOWN TEST: PASSED")
@@ -769,10 +714,6 @@ def test_report_persistence():
 
     print("Markdown:", markdown_path.name)
 
-
-# ==================================================
-# RUN ALL TESTS
-# ==================================================
 
 def run_tests():
 

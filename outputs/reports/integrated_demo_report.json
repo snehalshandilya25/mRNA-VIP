@@ -1,5 +1,5 @@
 {
-    "Eligible_For_Vaccine": true,
+    "Eligible_For_Vaccine": false,
     "Recommended_Dose_mg": 0.0,
     "Reasoning_Steps": [
         "Educational demonstration"

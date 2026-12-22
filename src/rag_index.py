@@ -10,10 +10,6 @@ import chromadb
 import tiktoken
 from sentence_transformers import SentenceTransformer
 
-# --------------------------------------------------
-# Settings
-# --------------------------------------------------
-
 MIN_CHUNK_SIZE = 300
 MAX_CHUNK_SIZE = 500
 CHUNK_OVERLAP = 50
@@ -22,10 +18,6 @@ MODEL_NAME = "all-MiniLM-L6-v2"
 COLLECTION_NAME = "mrna_guidelines"
 
 tokenizer = tiktoken.get_encoding("cl100k_base")
-
-# --------------------------------------------------
-# FR-3.1: Split the document into chunks
-# --------------------------------------------------
 
 def split_into_chunks(document):
     tokens = tokenizer.encode(document)
@@ -37,7 +29,7 @@ def split_into_chunks(document):
             f"At least {MIN_CHUNK_SIZE} tokens are required."
         )
 
-    # Find a chunk count that allows every chunk to be 300–500 tokens
+    
     chunk_count = None
 
     for count in range(1, total_tokens + 1):
@@ -57,7 +49,7 @@ def split_into_chunks(document):
             "with 50-token overlap. Adjust the document or settings."
         )
 
-    # Distribute tokens as evenly as possible
+    
     total_with_overlap = total_tokens + CHUNK_OVERLAP * (chunk_count - 1)
     base_size, extra = divmod(total_with_overlap, chunk_count)
 
@@ -73,18 +65,15 @@ def split_into_chunks(document):
         chunks.append(tokenizer.decode(chunk_tokens))
         chunk_lengths.append(len(chunk_tokens))
 
-        # The next chunk begins 50 tokens before this chunk ends
+        
         start = end - CHUNK_OVERLAP
 
-    # Check the chunk sizes
+    
     for length in chunk_lengths:
         assert MIN_CHUNK_SIZE <= length <= MAX_CHUNK_SIZE
 
     return chunks, chunk_lengths
 
-# --------------------------------------------------
-# FR-3.2: Generate one dense embedding per chunk
-# --------------------------------------------------
 
 def generate_embeddings(chunks, model):
     embeddings = model.encode(
@@ -101,9 +90,6 @@ def generate_embeddings(chunks, model):
 
     return embeddings
 
-# --------------------------------------------------
-# FR-3.3: Save chunks and embeddings in ChromaDB
-# --------------------------------------------------
 
 def save_to_chromadb(chunks, embeddings, project_folder):
     database_path = project_folder / "outputs" / "chroma_db"
@@ -116,7 +102,7 @@ def save_to_chromadb(chunks, embeddings, project_folder):
         metadata={"hnsw:space": "cosine"}
     )
 
-    # Remove previous records so the collection matches this document
+    
     old_ids = collection.get()["ids"]
     if old_ids:
         collection.delete(ids=old_ids)
@@ -148,9 +134,6 @@ def save_to_chromadb(chunks, embeddings, project_folder):
     print("Chunks stored in ChromaDB:", stored_count)
     print("Database folder:", database_path)
 
-# --------------------------------------------------
-# FR-3.5: Record the latency of each query
-# --------------------------------------------------
 
 def record_query_latency(question, k, latency_seconds, project_folder):
     output_folder = project_folder / "outputs"
@@ -179,9 +162,6 @@ def record_query_latency(question, k, latency_seconds, project_folder):
 
     return log_path
 
-# --------------------------------------------------
-# FR-3.4 + FR-3.5: Retrieve top-k chunks and measure time
-# --------------------------------------------------
 
 def query_guidelines(question, project_folder, model, k=3):
     """Return exactly k relevant chunk strings and log retrieval latency."""
@@ -208,7 +188,7 @@ def query_guidelines(question, project_folder, model, k=3):
             "Add more guideline text and rebuild the collection."
         )
 
-    # Start timing the query: question embedding + ChromaDB search
+    
     start_time = time.perf_counter()
 
     question_embedding = model.encode(
@@ -231,7 +211,7 @@ def query_guidelines(question, project_folder, model, k=3):
     if latency_seconds <= 0:
         raise RuntimeError("Measured query latency must be greater than zero.")
 
-    # Print and save the measured latency for this query
+    
     log_path = record_query_latency(
         question,
         k,
@@ -247,9 +227,6 @@ def query_guidelines(question, project_folder, model, k=3):
 
     return chunks
 
-# --------------------------------------------------
-# FR-3.4 test: Run at least five distinct questions
-# --------------------------------------------------
 
 def test_query_guidelines(project_folder, model):
     questions = [
@@ -279,18 +256,15 @@ def test_query_guidelines(project_folder, model):
             print(f"\nResult {rank}:")
             print(chunk[:300], "...")
 
-# --------------------------------------------------
-# Main program
-# --------------------------------------------------
 
 def main():
     project_folder = Path(__file__).resolve().parent.parent
 
-    # Load the model once, before measuring individual queries
+    
     print("Loading sentence-embedding model...")
     model = SentenceTransformer(MODEL_NAME)
 
-    # Query mode uses the saved ChromaDB collection
+    
     if len(sys.argv) >= 2 and sys.argv[1].lower() == "test-query":
         test_query_guidelines(project_folder, model)
         print("\nFR-3.4 and FR-3.5 query tests completed.")
@@ -312,7 +286,7 @@ def main():
 
         return
 
-    # Build mode: read, chunk, embed, and save the document
+    
     guideline_path = (
         project_folder / "data" / "mrna_safety_guidelines.txt"
     )
@@ -325,7 +299,7 @@ def main():
     with open(guideline_path, "r", encoding="utf-8") as file:
         document = file.read()
 
-    # FR-3.1
+   
     chunks, chunk_lengths = split_into_chunks(document)
 
     print("\nFR-3.1 RESULTS")
@@ -334,7 +308,7 @@ def main():
     for index, length in enumerate(chunk_lengths, start=1):
         print(f"Chunk {index}: {length} tokens")
 
-    # FR-3.2
+    
     embeddings = generate_embeddings(chunks, model)
 
     print("\nFR-3.2 RESULTS")
@@ -344,7 +318,7 @@ def main():
 
     assert len(embeddings) == len(chunks)
 
-    # FR-3.3
+    
     save_to_chromadb(chunks, embeddings, project_folder)
 
     print("\nFR-3.1, FR-3.2, and FR-3.3 completed successfully.")
