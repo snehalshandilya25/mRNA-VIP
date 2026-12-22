@@ -21,10 +21,6 @@ from rag_index import (
 )
 
 
-# ==================================================
-# PROJECT PATHS
-# ==================================================
-
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
 
 MODEL_PATH = PROJECT_FOLDER / "outputs" / "risk_model.joblib"
@@ -33,10 +29,6 @@ CLEAN_DATA_PATH = (
     PROJECT_FOLDER / "data" / "patient_records_clean.csv"
 )
 
-
-# ==================================================
-# MODULE 1: LOAD MODEL AND MAKE DEMONSTRATION PREDICTION
-# ==================================================
 
 def get_module1_output():
 
@@ -50,17 +42,15 @@ def get_module1_output():
             "Cleaned dataset not found. Run python src/risk_model.py first."
         )
 
-    # Load the cleaned dataset to obtain aggregate demonstration values.
+   
     df = pd.read_csv(CLEAN_DATA_PATH)
 
     if df.empty:
         raise ValueError("Cleaned dataset is empty.")
 
-    # Load the saved Module 1 classifier.
+   
     risk_model = joblib.load(MODEL_PATH)
 
-    # Create a synthetic demonstration profile using column medians
-    # and modes, rather than using an actual patient's record.
     synthetic_profile = {
         "Patient_ID": "SYNTHETIC-DEMO-001",
         "Age": float(df["Age"].median()),
@@ -76,10 +66,10 @@ def get_module1_output():
 
     input_df = pd.DataFrame([synthetic_profile])
 
-    # Generate prediction.
+   
     prediction = risk_model.predict(input_df)[0]
 
-    # Obtain prediction confidence if supported.
+    
     probability = None
 
     if hasattr(risk_model, "predict_proba"):
@@ -104,10 +94,6 @@ def get_module1_output():
 
     return module1_output
 
-
-# ==================================================
-# MODULE 3: RETRIEVE GUIDELINE CHUNKS
-# ==================================================
 
 def get_module3_output():
 
@@ -138,29 +124,25 @@ def get_module3_output():
     return retrieved_chunks
 
 
-# ==================================================
-# MODULE 4: COMPLETE INTEGRATION
-# ==================================================
-
 def main():
 
     print("\n======================================")
     print("mRNA-VIP - END-TO-END INTEGRATION")
     print("======================================")
 
-    # Step 1: Get Module 1 prediction.
+    
     module1_risk_output = get_module1_output()
 
-    # Step 2: Get Module 3 retrieved chunks.
+   
     module3_retrieved_chunks = get_module3_output()
 
-    # Step 3: Construct prompt using actual module outputs.
+    
     prompt = construct_llm_prompt(
         module1_risk_output,
         module3_retrieved_chunks
     )
 
-    # Prevent the LLM from generating a clinical dose recommendation.
+ 
     prompt += """
 
 ADDITIONAL EDUCATIONAL SAFETY RULE:
@@ -172,7 +154,7 @@ Do not calculate, infer, or recommend any real-world dose.
 
     print("\nPrompt constructed successfully.")
 
-    # Step 4: Generate and validate the response using Ollama.
+    
     print("\nConnecting to local Ollama model...")
 
     response = generate_validated_response(
@@ -183,14 +165,14 @@ Do not calculate, infer, or recommend any real-world dose.
     print("\nVALIDATED MODULE 4 RESPONSE")
     print(response.model_dump_json(indent=4))
 
-    # Step 5: Apply the existing guideline safety check.
+  
     updated_response = apply_dose_safety_rule(
         response,
         module3_retrieved_chunks,
         "demonstration profile"
     )
 
-    # Step 6: Save JSON and Markdown reports.
+   
     save_report(
         updated_response,
         "integrated_demo_report"

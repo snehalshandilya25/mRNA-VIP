@@ -7,11 +7,6 @@ from pathlib import Path
 from sklearn.metrics import roc_curve, roc_auc_score
 from PIL import Image
 
-
-# ==================================================
-# PROJECT PATHS
-# ==================================================
-
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
 
 OUTPUT_FOLDER = PROJECT_FOLDER / "outputs"
@@ -25,11 +20,6 @@ ATTENTION_IMAGE_FILE = FIGURE_FOLDER / "attention_heatmap.png"
 LATENCY_FILE = OUTPUT_FOLDER / "retrieval_latency.csv"
 
 DASHBOARD_FILE = FIGURE_FOLDER / "dashboard.png"
-
-
-# ==================================================
-# LOAD ROC DATA - MODULE 1
-# ==================================================
 
 def load_roc_data():
 
@@ -68,10 +58,6 @@ def load_roc_data():
     return data
 
 
-# ==================================================
-# LOAD ATTENTION HEATMAP - MODULE 2
-# ==================================================
-
 def load_attention_heatmap():
 
     if not ATTENTION_IMAGE_FILE.exists():
@@ -82,10 +68,6 @@ def load_attention_heatmap():
 
     return plt.imread(ATTENTION_IMAGE_FILE)
 
-
-# ==================================================
-# LOAD RETRIEVAL LATENCY DATA - MODULE 3
-# ==================================================
 
 def load_latency_data():
 
@@ -128,10 +110,6 @@ def load_latency_data():
     return data
 
 
-# ==================================================
-# FR-5.1, FR-5.2 AND FR-5.3 - CREATE DASHBOARD
-# ==================================================
-
 def create_dashboard():
 
     print("\nLoading dashboard data...")
@@ -143,11 +121,6 @@ def create_dashboard():
 
     latency_data = load_latency_data()
 
-
-    # ==================================================
-    # CALCULATE ROC CURVE USING MODULE 1 DATA
-    # ==================================================
-
     fpr, tpr, _ = roc_curve(
         roc_data["y_true"],
         roc_data["y_score"]
@@ -158,12 +131,7 @@ def create_dashboard():
         roc_data["y_score"]
     )
 
-
-    # ==================================================
-    # PREPARE LATENCY DATA FROM MODULE 3
-    # ==================================================
-
-    # Display the five most recent measurements
+   
     latency_data = latency_data.tail(5).reset_index(drop=True)
 
     labels = [
@@ -173,10 +141,6 @@ def create_dashboard():
 
     latency_values = latency_data["latency_seconds"].tolist()
 
-
-    # ==================================================
-    # CREATE EXACTLY THREE PANELS
-    # ==================================================
 
     fig, axes = plt.subplots(
         1,
@@ -190,10 +154,6 @@ def create_dashboard():
         fontweight="bold"
     )
 
-
-    # ==================================================
-    # PANEL 1 - ML ROC CURVE
-    # ==================================================
 
     axes[0].plot(
         fpr,
@@ -228,10 +188,6 @@ def create_dashboard():
     axes[0].grid(alpha=0.3)
 
 
-    # ==================================================
-    # PANEL 2 - ATTENTION HEATMAP
-    # ==================================================
-
     axes[1].imshow(
         attention_image,
         aspect="auto"
@@ -245,10 +201,6 @@ def create_dashboard():
 
     axes[1].axis("off")
 
-
-    # ==================================================
-    # PANEL 3 - RETRIEVAL LATENCY BAR CHART
-    # ==================================================
 
     axes[2].bar(
         labels,
@@ -275,11 +227,6 @@ def create_dashboard():
         alpha=0.3
     )
 
-
-    # ==================================================
-    # SAVE DASHBOARD - FR-5.1, FR-5.2 AND FR-5.3
-    # ==================================================
-
     plt.tight_layout(
         rect=[0, 0, 1, 0.92]
     )
@@ -298,11 +245,6 @@ def create_dashboard():
 
     # Close figure after saving
     plt.close(fig)
-
-
-    # ==================================================
-    # FR-5.3 - VERIFY DASHBOARD DPI
-    # ==================================================
 
     with Image.open(DASHBOARD_FILE) as image:
 
@@ -332,10 +274,6 @@ def create_dashboard():
         )
 
 
-    # ==================================================
-    # DISPLAY SUCCESS MESSAGES
-    # ==================================================
-
     print("\nFR-5.1 DASHBOARD CREATED SUCCESSFULLY!")
 
     print("FR-5.2: All panels use saved module outputs.")
@@ -353,10 +291,6 @@ def create_dashboard():
 
     print("Location:", DASHBOARD_FILE)
 
-
-# ==================================================
-# RUN PROGRAM
-# ==================================================
 
 if __name__ == "__main__":
 

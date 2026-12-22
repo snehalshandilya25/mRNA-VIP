@@ -18,10 +18,6 @@ from sklearn.metrics import (
 )
 
 
-# ============================================================
-# CONFIGURATION
-# ============================================================
-
 DATA_PATH = "data/patient_records.csv"
 CLEAN_DATA_PATH = "data/patient_records_clean.csv"
 OUTPUT_DIR = "outputs"
@@ -48,10 +44,6 @@ CATEGORICAL_COLUMNS = [
     "Prior_Reaction_History"
 ]
 
-
-# ============================================================
-# FR-1.1 — CUSTOM ERROR AND DATA VALIDATION
-# ============================================================
 
 class MissingColumnError(ValueError):
     """Raised when required dataset columns are missing."""
@@ -83,14 +75,10 @@ def load_and_validate_data(path):
     return df
 
 
-# ============================================================
-# FR-1.2 — MISSING VALUE CLEANING
-# ============================================================
-
 def clean_missing_values(df):
     df = df.copy()
 
-    # Numeric column: median imputation
+    
     biomarker_median = df["Biomarker_Level"].median()
 
     if pd.isna(biomarker_median):
@@ -102,7 +90,7 @@ def clean_missing_values(df):
         df["Biomarker_Level"].fillna(biomarker_median)
     )
 
-    # Categorical column: mode imputation
+    
     reaction_modes = df["Prior_Reaction_History"].mode()
 
     if reaction_modes.empty:
@@ -114,7 +102,7 @@ def clean_missing_values(df):
         df["Prior_Reaction_History"].fillna(reaction_modes.iloc[0])
     )
 
-    # Verify the required cleaning result
+    
     remaining_missing = df.isnull().sum()
 
     if remaining_missing.sum() > 0:
@@ -125,10 +113,6 @@ def clean_missing_values(df):
 
     return df
 
-
-# ============================================================
-# FR-1.3 AND FR-1.4 — SPLITTING AND STANDARDIZATION
-# ============================================================
 
 def split_and_standardize(df):
     """
@@ -159,7 +143,7 @@ def split_and_standardize(df):
         stratify=y
     )
 
-    # Standardization for FR-1.3 verification
+    
     scaler = StandardScaler()
 
     X_train_scaled = X_train.copy()
@@ -183,10 +167,6 @@ def split_and_standardize(df):
         scaler
     )
 
-
-# ============================================================
-# FR-1.4 — REPRODUCIBILITY TEST
-# ============================================================
 
 def test_split_reproducibility(df):
     X = df.drop(columns=["Reaction_Score"])
@@ -228,11 +208,6 @@ def test_split_reproducibility(df):
     print("\nFR-1.4 PASSED: Split is reproducible.")
     return True
 
-
-# ============================================================
-# FR-1.5 — PREPROCESSING PIPELINE
-# ============================================================
-
 def create_preprocessor():
     return ColumnTransformer(
         transformers=[
@@ -250,10 +225,6 @@ def create_preprocessor():
     )
 
 
-# ============================================================
-# FR-1.5 — TRAIN LOGISTIC REGRESSION
-# ============================================================
-
 def train_logistic_regression(X_train, y_train):
     model = Pipeline(
         steps=[
@@ -270,11 +241,6 @@ def train_logistic_regression(X_train, y_train):
 
     model.fit(X_train, y_train)
     return model
-
-
-# ============================================================
-# FR-1.5 — TRAIN RANDOM FOREST
-# ============================================================
 
 def train_random_forest(X_train, y_train):
     model = Pipeline(
@@ -294,16 +260,12 @@ def train_random_forest(X_train, y_train):
     return model
 
 
-# ============================================================
-# FR-1.6 — EVALUATION AND SAVING ARTIFACTS
-# ============================================================
-
 def evaluate_model(model, X_test, y_test, model_name):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     y_pred = model.predict(X_test)
 
-    # Classification report
+   
     report = classification_report(
         y_test,
         y_pred,
@@ -325,7 +287,7 @@ def evaluate_model(model, X_test, y_test, model_name):
     print(f"\n{model_name} Classification Report:")
     print(report)
 
-    # Confusion matrix: use a consistent class ordering
+    
     labels = model.classes_
 
     cm = confusion_matrix(
@@ -350,7 +312,7 @@ def evaluate_model(model, X_test, y_test, model_name):
     plt.savefig(cm_path, dpi=150, bbox_inches="tight")
     plt.close()
 
-    # Weighted F1 is used for model selection in FR-1.7
+    
     weighted_f1 = f1_score(
         y_test,
         y_pred,
@@ -370,10 +332,6 @@ def evaluate_model(model, X_test, y_test, model_name):
     }
 
 
-# ============================================================
-# FR-1.7 — SELECT, SAVE, RELOAD, AND VERIFY
-# ============================================================
-
 def select_and_save_best_model(
     logistic_model,
     random_forest_model,
@@ -388,8 +346,6 @@ def select_and_save_best_model(
     print(f"Logistic Regression F1: {logistic_f1:.4f}")
     print(f"Random Forest F1:       {forest_f1:.4f}")
 
-    # Select using the held-out test-set F1 scores
-    # Logistic Regression wins ties.
     if logistic_f1 >= forest_f1:
         best_model = logistic_model
         best_name = "Logistic Regression"
@@ -410,10 +366,10 @@ def select_and_save_best_model(
 
     joblib.dump(best_model, model_path)
 
-    # Reload the serialized pipeline
+    
     reloaded_model = joblib.load(model_path)
 
-    # Verify that predictions match the original model
+    
     reloaded_predictions = reloaded_model.predict(X_test)
 
     predictions_match = (
@@ -434,16 +390,11 @@ def select_and_save_best_model(
 
     return best_model, best_name, best_f1
 
-
-# ============================================================
-# MAIN PROGRAM — FR-1.1 THROUGH FR-1.7
-# ============================================================
-
 if __name__ == "__main__":
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-    # FR-1.1: Load and validate
+    
     print("\n========== FR-1.1 DATA VALIDATION ==========")
 
     df = load_and_validate_data(DATA_PATH)
@@ -452,7 +403,7 @@ if __name__ == "__main__":
     print("Dataset shape:", df.shape)
     print("Columns:", df.columns.tolist())
 
-    # FR-1.2: Clean missing values
+  
     print("\n========== FR-1.2 DATA CLEANING ==========")
 
     print("\nMissing values before cleaning:")
@@ -466,7 +417,7 @@ if __name__ == "__main__":
     df_clean.to_csv(CLEAN_DATA_PATH, index=False)
     print(f"Cleaned dataset saved to: {CLEAN_DATA_PATH}")
 
-    # FR-1.3 and FR-1.4: Split and standardize
+    
     print("\n========== FR-1.3 / FR-1.4 ==========")
 
     (
@@ -485,7 +436,7 @@ if __name__ == "__main__":
     print("\nScaled training means:")
     print(X_train_scaled[NUMERIC_COLUMNS].mean())
 
-    # StandardScaler uses population standard deviation (ddof=0).
+    
     print("\nScaled training standard deviations:")
     print(X_train_scaled[NUMERIC_COLUMNS].std(ddof=0))
 
@@ -493,7 +444,7 @@ if __name__ == "__main__":
 
     print("\nFR-1.3 / FR-1.4 PASSED")
 
-    # FR-1.5: Train both models on identical training rows
+   
     print("\n========== FR-1.5 MODEL TRAINING ==========")
 
     logistic_model = train_logistic_regression(
@@ -510,7 +461,7 @@ if __name__ == "__main__":
     print("Random Forest trained successfully.")
     print("FR-1.5 PASSED")
 
-    # FR-1.6: Evaluate both models on held-out test data
+    
     print("\n========== FR-1.6 MODEL EVALUATION ==========")
 
     logistic_results = evaluate_model(
@@ -529,7 +480,7 @@ if __name__ == "__main__":
 
     print("\nFR-1.6 PASSED: Reports and confusion matrices saved.")
 
-    # FR-1.7: Select and serialize the higher-F1 model
+    
     print("\n========== FR-1.7 BEST MODEL ==========")
 
     best_model, best_model_name, best_f1 = (
@@ -542,14 +493,10 @@ if __name__ == "__main__":
         )
     )
 
-   
-    # ============================================================
-    # FR-5.1 — SAVE ROC CURVE DATA
-    # ============================================================
 
     print("\n========== SAVING ROC DATA ==========")
 
-    # Check how many classes are present
+    
     classes = best_model.classes_
 
     if len(classes) != 2:
@@ -559,10 +506,10 @@ if __name__ == "__main__":
             f"{classes}. Multiclass ROC support is needed."
         )
 
-    # Get probability of the positive class
+   
     y_score = best_model.predict_proba(X_test)[:, 1]
 
-    # Convert actual labels into 0 and 1
+   
     y_true_binary = (y_test == classes[1]).astype(int)
 
     # Create the ROC data table
@@ -571,7 +518,7 @@ if __name__ == "__main__":
         "y_score": y_score
     })
 
-    # Save the data
+   
     roc_path = os.path.join(OUTPUT_DIR, "roc_data.csv")
 
     roc_data.to_csv(roc_path, index=False)
